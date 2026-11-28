@@ -30,7 +30,8 @@ namespace TestingERP.EntityFrameworkCore;
     typeof(AbpTenantManagementEntityFrameworkCoreModule),
     typeof(BlobStoringDatabaseEntityFrameworkCoreModule),
     typeof(CRM.EntityFrameworkCore.CRMEntityFrameworkCoreModule),
-    typeof(Sales.EntityFrameworkCore.SalesEntityFrameworkCoreModule)
+    typeof(Sales.EntityFrameworkCore.SalesEntityFrameworkCoreModule),
+    typeof(Account.EntityFrameworkCore.AccountEntityFrameworkCoreModule)
     )]
 public class TestingERPEntityFrameworkCoreModule : AbpModule
 {

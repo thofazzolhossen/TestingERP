@@ -72,7 +72,8 @@ namespace TestingERP.Web;
     typeof(AbpSwashbuckleModule),
     typeof(AbpAspNetCoreSerilogModule),
     typeof(CRMWebModule),
-    typeof(SalesWebModule)
+    typeof(SalesWebModule),
+    typeof(global::Account.Web.AccountWebModule)
 )]
 public class TestingERPWebModule : AbpModule
 {
@@ -266,6 +267,7 @@ public class TestingERPWebModule : AbpModule
         {
             options.MenuContributors.Add(new TestingERPMenuContributor());
             options.MenuContributors.Add(new SalesMenuContributor());
+            options.MenuContributors.Add(new global::Account.Web.Menus.AccountMenuContributor());
         });
 
         Configure<AbpToolbarOptions>(options =>

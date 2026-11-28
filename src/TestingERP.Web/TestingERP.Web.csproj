@@ -51,6 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\modules\Account\src\Account.Web\Account.Web.csproj" />
     <ProjectReference Include="..\..\modules\CRM\src\CRM.Web\CRM.Web.csproj" />
     <ProjectReference Include="..\..\modules\Sales\src\Sales.Web\Sales.Web.csproj" />
     <ProjectReference Include="..\TestingERP.Application\TestingERP.Application.csproj" />

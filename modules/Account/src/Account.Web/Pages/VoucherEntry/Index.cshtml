@@ -1,0 +1,21 @@
+@page "/Account/VoucherEntry"
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@model Account.Web.Pages.VoucherEntry.IndexModel
+@{
+    ViewData["Title"] = "Voucher Entry";
+    PageLayout.Content.Title = "Voucher Entry";
+    PageLayout.Content.BreadCrumb.Add("Account");
+    PageLayout.Content.BreadCrumb.Add("Voucher Entry");
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
+        <h5 class="fw-bold mb-0"><i class="fa fa-receipt text-primary me-2"></i>Voucher Entry</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="text-center text-muted py-5">
+            <p class="mb-0">No vouchers yet.</p>
+        </div>
+    </div>
+</div>

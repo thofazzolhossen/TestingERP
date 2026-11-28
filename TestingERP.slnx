@@ -1,5 +1,16 @@
 <Solution>
     <Folder Name="/modules/" />
+    <Folder Name="/modules/Account/" />
+    <Folder Name="/modules/Account/src/">
+        <Project Path="modules/Account/src/Account.Application.Contracts/Account.Application.Contracts.csproj" />
+        <Project Path="modules/Account/src/Account.Application/Account.Application.csproj" />
+        <Project Path="modules/Account/src/Account.Domain.Shared/Account.Domain.Shared.csproj" />
+        <Project Path="modules/Account/src/Account.Domain/Account.Domain.csproj" />
+        <Project Path="modules/Account/src/Account.EntityFrameworkCore/Account.EntityFrameworkCore.csproj" />
+        <Project Path="modules/Account/src/Account.HttpApi.Client/Account.HttpApi.Client.csproj" />
+        <Project Path="modules/Account/src/Account.HttpApi/Account.HttpApi.csproj" />
+        <Project Path="modules/Account/src/Account.Web/Account.Web.csproj" />
+    </Folder>
     <Folder Name="/modules/CRM/" />
     <Folder Name="/modules/CRM/src/">
         <Project Path="modules/CRM/src/CRM.Application.Contracts/CRM.Application.Contracts.csproj" />
