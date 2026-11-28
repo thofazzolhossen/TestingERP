@@ -1,0 +1,21 @@
+@page "/Sales/SalesList"
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@model Sales.Web.Pages.SalesList.IndexModel
+@{
+    ViewData["Title"] = "Sales List";
+    PageLayout.Content.Title = "Sales List";
+    PageLayout.Content.BreadCrumb.Add("Sales");
+    PageLayout.Content.BreadCrumb.Add("Sales List");
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
+        <h5 class="fw-bold mb-0"><i class="fa fa-list text-primary me-2"></i>Sales List</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="text-center text-muted py-5">
+            <p class="mb-0">No sales records yet.</p>
+        </div>
+    </div>
+</div>

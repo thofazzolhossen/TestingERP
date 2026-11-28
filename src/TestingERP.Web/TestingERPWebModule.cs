@@ -1,4 +1,6 @@
 ﻿using CRM.Web;
+using Sales.Web;
+using Sales.Web.Menus;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
@@ -69,7 +71,8 @@ namespace TestingERP.Web;
     typeof(AbpFeatureManagementWebModule),
     typeof(AbpSwashbuckleModule),
     typeof(AbpAspNetCoreSerilogModule),
-    typeof(CRMWebModule)
+    typeof(CRMWebModule),
+    typeof(SalesWebModule)
 )]
 public class TestingERPWebModule : AbpModule
 {
@@ -262,6 +265,7 @@ public class TestingERPWebModule : AbpModule
         Configure<AbpNavigationOptions>(options =>
         {
             options.MenuContributors.Add(new TestingERPMenuContributor());
+            options.MenuContributors.Add(new SalesMenuContributor());
         });
 
         Configure<AbpToolbarOptions>(options =>

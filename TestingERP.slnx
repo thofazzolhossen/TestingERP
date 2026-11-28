@@ -11,6 +11,17 @@
         <Project Path="modules/CRM/src/CRM.HttpApi/CRM.HttpApi.csproj" />
         <Project Path="modules/CRM/src/CRM.Web/CRM.Web.csproj" />
     </Folder>
+    <Folder Name="/modules/Sales/" />
+    <Folder Name="/modules/Sales/src/">
+        <Project Path="modules/Sales/src/Sales.Application.Contracts/Sales.Application.Contracts.csproj" />
+        <Project Path="modules/Sales/src/Sales.Application/Sales.Application.csproj" />
+        <Project Path="modules/Sales/src/Sales.Domain.Shared/Sales.Domain.Shared.csproj" />
+        <Project Path="modules/Sales/src/Sales.Domain/Sales.Domain.csproj" />
+        <Project Path="modules/Sales/src/Sales.EntityFrameworkCore/Sales.EntityFrameworkCore.csproj" />
+        <Project Path="modules/Sales/src/Sales.HttpApi.Client/Sales.HttpApi.Client.csproj" />
+        <Project Path="modules/Sales/src/Sales.HttpApi/Sales.HttpApi.csproj" />
+        <Project Path="modules/Sales/src/Sales.Web/Sales.Web.csproj" />
+    </Folder>
     <Folder Name="/src/">
         <Project Path="src/TestingERP.Domain/TestingERP.Domain.csproj" />
         <Project Path="src/TestingERP.Application/TestingERP.Application.csproj" />
