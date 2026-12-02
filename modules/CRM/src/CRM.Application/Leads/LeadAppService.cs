@@ -1,9 +1,12 @@
 ﻿using CRM.CustomerTypes;
+using CRM.Features;
 using CRM.LeadSources;
 using CRM.LeadStages;
+using CRM.Permissions;
 using CRM.Services;
 using CsvHelper;
 using CsvHelper.Configuration;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,10 +19,13 @@ using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Features;
 using Volo.Abp.Identity;
 
 namespace CRM.Leads;
 
+[RequiresFeature(CRMFeatures.Enable)]
+[Authorize]
 public class LeadAppService : CrudAppService<
     Lead,
     LeadDto,
@@ -49,6 +55,12 @@ public class LeadAppService : CrudAppService<
         _serviceRepository = serviceRepository;
         _userRepository = userRepository;
         _stageHistoryRepository = stageHistoryRepository;
+
+        GetPolicyName = CRMPermissions.Leads.Default;
+        GetListPolicyName = CRMPermissions.Leads.Default;
+        CreatePolicyName = CRMPermissions.Leads.Create;
+        UpdatePolicyName = CRMPermissions.Leads.Edit;
+        DeletePolicyName = CRMPermissions.Leads.Delete;
     }
 
     public override async Task<PagedResultDto<LeadDto>> GetListAsync(PagedAndSortedResultRequestDto input)
@@ -262,6 +274,7 @@ public class LeadAppService : CrudAppService<
         return leadsToInsert.Count;
     }
 
+    [Authorize(CRMPermissions.Leads.Default)]
     public async Task<LeadDetailDto> GetDetailAsync(Guid id)
     {
         var leads = (await Repository.GetQueryableAsync()).AsNoTracking();
@@ -371,6 +384,7 @@ public class LeadAppService : CrudAppService<
         return result;
     }
 
+    [Authorize(CRMPermissions.Leads.Default)]
     public async Task<List<LeadStageHistoryDto>> GetStageHistoryAsync(Guid leadId)
     {
         var historiesQuery = (await _stageHistoryRepository.GetQueryableAsync()).AsNoTracking();
@@ -435,6 +449,7 @@ public class LeadAppService : CrudAppService<
         }).ToList();
     }
 
+    [Authorize(CRMPermissions.FollowUps.Default)]
     public async Task<List<LeadDto>> GetFollowUpListAsync(GetFollowUpListInput input)
     {
         var leadQuery = (await Repository.GetQueryableAsync()).AsNoTracking();
@@ -530,6 +545,7 @@ public class LeadAppService : CrudAppService<
         return crmItems.OrderByDescending(x => x.NextFollowUpDate).ToList();
     }
 
+    [Authorize(CRMPermissions.FollowUps.Edit)]
     public async Task RescheduleFollowUpAsync(RescheduleFollowUpDto input)
     {
         var lead = await Repository.GetAsync(input.LeadId);
@@ -555,20 +571,32 @@ public class LeadAppService : CrudAppService<
         }
     }
 
+    [Authorize(CRMPermissions.Deals.Default)]
     public async Task<PagedResultDto<LeadDto>> GetDealListAsync(PagedAndSortedResultRequestDto input)
     {
-        // Reuses your existing joined query, filtered to only converted Deals
-        var allLeads = await GetListAsync(new PagedAndSortedResultRequestDto
+        // Reuse the joined GetList query without requiring Leads.Default
+        // (Deals has its own host feature + tenant permission).
+        var previousPolicy = GetListPolicyName;
+        GetListPolicyName = null;
+        try
         {
-            SkipCount = 0,
-            MaxResultCount = 1000,
-            Sorting = input.Sorting
-        });
+            var allLeads = await GetListAsync(new PagedAndSortedResultRequestDto
+            {
+                SkipCount = 0,
+                MaxResultCount = 1000,
+                Sorting = input.Sorting
+            });
 
-        var deals = allLeads.Items.Where(x => x.IsConvertedToDeal).ToList();
-        return new PagedResultDto<LeadDto>(deals.Count, deals);
+            var deals = allLeads.Items.Where(x => x.IsConvertedToDeal).ToList();
+            return new PagedResultDto<LeadDto>(deals.Count, deals);
+        }
+        finally
+        {
+            GetListPolicyName = previousPolicy;
+        }
     }
 
+    [Authorize(CRMPermissions.Deals.Edit)]
     public async Task ConvertToDealAsync(Guid id)
     {
         var lead = await Repository.GetAsync(id);
@@ -593,6 +621,7 @@ public class LeadAppService : CrudAppService<
         ), autoSave: true);
     }
 
+    [Authorize(CRMPermissions.Deals.Edit)]
     public async Task RevertToLeadAsync(Guid id)
     {
         var lead = await Repository.GetAsync(id);

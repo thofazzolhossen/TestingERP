@@ -1,12 +1,13 @@
 using System.Threading.Tasks;
 using CRM.Dashboard;
+using CRM.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Dashboard;
 
-[Authorize]
+[Authorize(CRMPermissions.Dashboard.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly ICrmDashboardAppService _dashboard;

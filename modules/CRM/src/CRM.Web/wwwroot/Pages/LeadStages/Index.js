@@ -1,5 +1,24 @@
 ﻿$(document).ready(function () {
 
+    const canCreate = abp.auth.isGranted('CRM.LeadStages.Create');
+    const canEdit = abp.auth.isGranted('CRM.LeadStages.Edit');
+    const canDelete = abp.auth.isGranted('CRM.LeadStages.Delete');
+    const buttons = [];
+    if (canCreate) {
+        buttons.push({
+            id: "BtnCreateNew",
+            html: `<i class="bi bi-plus-circle"></i> Add`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
+            onClick: function () {
+                $('#LeadStageForm')[0].reset();
+                $('#StageId').val('');
+                $('#StageIsActive').prop('checked', true);
+                $('#ModalTitle').text('New Lead Stage');
+                $('#LeadStageModal').modal('show');
+            }
+        });
+    }
+
     // =========================================================
     // GRID INITIALIZATION
     // =========================================================
@@ -8,20 +27,7 @@
         title: "Lead Stages",
         exportFileName: "lead-stages.csv",
 
-        buttons: [
-            {
-                id: "BtnCreateNew",
-                html: `<i class="bi bi-plus-circle"></i> Add`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
-                onClick: function () {
-                    $('#LeadStageForm')[0].reset();
-                    $('#StageId').val('');
-                    $('#StageIsActive').prop('checked', true);
-                    $('#ModalTitle').text('New Lead Stage');
-                    $('#LeadStageModal').modal('show');
-                }
-            }
-        ],
+        buttons: buttons,
 
         columnDefs: [
             {
@@ -50,23 +56,20 @@
                 width: 120,
                 filter: false,
                 sortable: false,
+                hide: !canEdit && !canDelete,
                 cellRenderer: function (params) {
                     if (!params.data) return '';
 
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
-
-                    return `
-                        <div class="d-flex align-items-center h-100 gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" 
-                                    data-row="${encodedRow}" title="Edit">
-                                <i class="bi bi-pencil-square"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" 
-                                    data-id="${params.data.id}" data-name="${params.data.name}" title="Delete">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    `;
+                    let html = '<div class="d-flex align-items-center h-100 gap-2">';
+                    if (canEdit) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit"><i class="bi bi-pencil-square"></i></button>`;
+                    }
+                    if (canDelete) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" data-name="${params.data.name}" title="Delete"><i class="bi bi-trash"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

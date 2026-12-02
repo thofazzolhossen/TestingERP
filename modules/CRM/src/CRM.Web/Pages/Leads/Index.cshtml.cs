@@ -2,7 +2,9 @@ using CRM.CustomerTypes;
 using CRM.Leads;
 using CRM.LeadSources;
 using CRM.LeadStages;
+using CRM.Permissions;
 using CRM.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -17,6 +19,7 @@ using Volo.Abp.Identity;
 
 namespace CRM.Web.Pages.Leads;
 
+[Authorize(CRMPermissions.Leads.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly ILeadAppService _leadAppService;

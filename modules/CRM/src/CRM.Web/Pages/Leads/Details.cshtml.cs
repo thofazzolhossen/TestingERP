@@ -1,11 +1,14 @@
 using System;
 using System.Threading.Tasks;
 using CRM.Leads;
+using CRM.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Leads;
 
+[Authorize(CRMPermissions.Leads.Default)]
 public class DetailsModel : AbpPageModel
 {
     private readonly ILeadAppService _leadAppService;

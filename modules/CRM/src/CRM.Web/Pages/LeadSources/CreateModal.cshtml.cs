@@ -1,10 +1,13 @@
 ﻿using System.Threading.Tasks;
 using CRM.LeadSources;
+using CRM.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.LeadSources;
 
+[Authorize(CRMPermissions.LeadSources.Create)]
 public class CreateModalModel : AbpPageModel
 {
     [BindProperty]

@@ -1,5 +1,10 @@
 ﻿$(document).ready(function () {
 
+    const canCreate = abp.auth.isGranted('CRM.Leads.Create');
+    const canEdit = abp.auth.isGranted('CRM.Leads.Edit');
+    const canDelete = abp.auth.isGranted('CRM.Leads.Delete');
+    const canConvertDeal = abp.auth.isGranted('CRM.Deals.Edit');
+
     // =========================================================
     // SELECT2 INITIALIZATION
     // =========================================================
@@ -8,6 +13,26 @@
         dropdownParent: $('#LeadModal')
     });
 
+    const buttons = [];
+    if (canCreate) {
+        buttons.push({
+            id: "BtnUploadCsv",
+            html: `<i class="fa-solid fa-file-csv me-1"></i> Upload by CSV`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-success text-success shadow-none me-2",
+            onClick: function () {
+                $('#CsvUploadForm')[0].reset();
+                $('#UploadCsvModal').modal('show');
+            }
+        });
+        buttons.push({
+            id: "BtnCreateNew",
+            html: `<i class="fa fa-plus"></i> New Lead`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
+            onClick: function () {
+                openCreateModal();
+            }
+        });
+    }
 
     // =========================================================
     // GRID INITIALIZATION
@@ -23,25 +48,7 @@
             getRowId: p => p.data.id
         },
 
-        buttons: [
-            {
-                id: "BtnUploadCsv",
-                html: `<i class="fa-solid fa-file-csv me-1"></i> Upload by CSV`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-success text-success shadow-none me-2",
-                onClick: function () {
-                    $('#CsvUploadForm')[0].reset();
-                    $('#UploadCsvModal').modal('show');
-                }
-            },
-            {
-                id: "BtnCreateNew",
-                html: `<i class="fa fa-plus"></i> New Lead`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
-                onClick: function () {
-                    openCreateModal();
-                }
-            }
-        ],
+        buttons: buttons,
 
         columnDefs: [
             { field: "name", headerName: "Lead Name", flex: 0.5 },
@@ -63,38 +70,23 @@
 
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
 
-                    // Render Success Right Icon if already converted, otherwise Convert to Deal button
-                    const dealButtonHtml = params.data.isConvertedToDeal
-                        ? `<span class="btn btn-sm text-success border-0 pe-none"
-                                 title="Converted to Deal">
-                               <i class="fa-solid fa-circle-check fs-6"></i>
-                           </span>`
-                        : `<button type="button"
-                                   class="btn btn-sm btn-outline-success border-0 convert-deal-button"
-                                   data-id="${params.data.id}"
-                                   data-name="${params.data.name || ''}"
-                                   title="Convert to Deal">
-                               <i class="fa-solid fa-handshake"></i>
-                           </button>`;
+                    let dealButtonHtml = '';
+                    if (params.data.isConvertedToDeal) {
+                        dealButtonHtml = `<span class="btn btn-sm text-success border-0 pe-none" title="Converted to Deal"><i class="fa-solid fa-circle-check fs-6"></i></span>`;
+                    } else if (canConvertDeal) {
+                        dealButtonHtml = `<button type="button" class="btn btn-sm btn-outline-success border-0 convert-deal-button" data-id="${params.data.id}" data-name="${params.data.name || ''}" title="Convert to Deal"><i class="fa-solid fa-handshake"></i></button>`;
+                    }
 
-                    return `
-                        <div class="d-flex align-items-center h-100">
-                            ${dealButtonHtml}
-                            <a href="/Leads/Details?id=${params.data.id}"
-                               class="btn btn-sm btn-outline-info border-0 view-button"
-                               title="View Lead Details">
-                                <i class="fa fa-eye"></i>
-                            </a>
-                            <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" 
-                                    data-row="${encodedRow}" title="Edit">
-                                <i class="fa fa-edit"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" 
-                                    data-id="${params.data.id}" title="Delete">
-                                <i class="fa fa-trash"></i>
-                            </button>
-                        </div>
-                    `;
+                    let html = `<div class="d-flex align-items-center h-100">${dealButtonHtml}
+                            <a href="/Leads/Details?id=${params.data.id}" class="btn btn-sm btn-outline-info border-0 view-button" title="View Lead Details"><i class="fa fa-eye"></i></a>`;
+                    if (canEdit) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit"><i class="fa fa-edit"></i></button>`;
+                    }
+                    if (canDelete) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" title="Delete"><i class="fa fa-trash"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

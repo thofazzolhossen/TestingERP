@@ -1,0 +1,16 @@
+{
+  "culture": "en",
+  "texts": {
+    "Feature:SalesGroup": "Sales",
+    "Feature:Sales": "Enable Sales",
+    "Feature:SalesDescription": "Master switch for the Sales module.",
+    "Feature:Sales.SalesList": "Sales List",
+    "Permission:Sales": "Sales",
+    "Permission:SalesList": "Sales List",
+    "Permission:Create": "Create",
+    "Permission:Edit": "Edit",
+    "Permission:Delete": "Delete",
+    "Menu:Sales": "Sales",
+    "Menu:SalesList": "Sales List"
+  }
+}

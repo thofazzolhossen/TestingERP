@@ -1,5 +1,20 @@
 ﻿$(document).ready(function () {
 
+    const canCreate = abp.auth.isGranted('CRM.Services.Create');
+    const canEdit = abp.auth.isGranted('CRM.Services.Edit');
+    const canDelete = abp.auth.isGranted('CRM.Services.Delete');
+    const buttons = [];
+    if (canCreate) {
+        buttons.push({
+            id: "BtnCreateNew",
+            html: `<i class="fa fa-plus"></i> New Service`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
+            onClick: function () {
+                openCreateModal();
+            }
+        });
+    }
+
     // =========================================================
     // GRID INITIALIZATION
     // =========================================================
@@ -9,16 +24,7 @@
         exportFileName: "services.csv",
         height: "550px",
 
-        buttons: [
-            {
-                id: "BtnCreateNew",
-                html: `<i class="fa fa-plus"></i> New Service`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
-                onClick: function () {
-                    openCreateModal();
-                }
-            }
-        ],
+        buttons: buttons,
 
         columnDefs: [
             {
@@ -50,23 +56,20 @@
                 flex: 1,
                 filter: false,
                 sortable: false,
+                hide: !canEdit && !canDelete,
                 cellRenderer: function (params) {
                     if (!params.data) return '';
 
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
-
-                    return `
-                        <div class="d-flex align-items-center h-100 gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" 
-                                    data-row="${encodedRow}" title="Edit">
-                                <i class="fa fa-edit"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" 
-                                    data-id="${params.data.id}" title="Delete">
-                                <i class="fa fa-trash"></i>
-                            </button>
-                        </div>
-                    `;
+                    let html = '<div class="d-flex align-items-center h-100 gap-2">';
+                    if (canEdit) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit"><i class="fa fa-edit"></i></button>`;
+                    }
+                    if (canDelete) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" title="Delete"><i class="fa fa-trash"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

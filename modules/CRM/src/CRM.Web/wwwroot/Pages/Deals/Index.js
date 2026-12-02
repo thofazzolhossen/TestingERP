@@ -1,5 +1,7 @@
 ﻿$(document).ready(function () {
 
+    const canEditDeal = abp.auth.isGranted('CRM.Deals.Edit');
+
     window.dealGrid = createCommonGrid({
         gridId: "DealsGrid",
         title: "Deals",
@@ -50,22 +52,12 @@
                 sortable: false,
                 cellRenderer: function (params) {
                     if (!params.data) return '';
-                    return `
-                        <div class="d-flex align-items-center h-100 gap-1">
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-warning border-0 back-to-lead-button"
-                                    data-id="${params.data.id}"
-                                    data-name="${params.data.name || ''}"
-                                    title="Back to Lead">
-                                <i class="fa-solid fa-rotate-left"></i>
-                            </button>
-                            <a href="/Leads/Details?id=${params.data.id}"
-                               class="btn btn-sm btn-outline-info border-0 view-button"
-                               title="View Deal Details">
-                                <i class="fa fa-eye"></i>
-                            </a>
-                        </div>
-                    `;
+                    let html = '<div class="d-flex align-items-center h-100 gap-1">';
+                    if (canEditDeal) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-warning border-0 back-to-lead-button" data-id="${params.data.id}" data-name="${params.data.name || ''}" title="Back to Lead"><i class="fa-solid fa-rotate-left"></i></button>`;
+                    }
+                    html += `<a href="/Leads/Details?id=${params.data.id}" class="btn btn-sm btn-outline-info border-0 view-button" title="View Deal Details"><i class="fa fa-eye"></i></a></div>`;
+                    return html;
                 }
             }
         ],

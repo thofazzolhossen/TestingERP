@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using CRM.Leads;
 using CRM.LeadStages;
+using CRM.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Volo.Abp.Application.Dtos;
@@ -12,6 +14,7 @@ using Volo.Abp.Identity;
 
 namespace CRM.Web.Pages.FollowUps;
 
+[Authorize(CRMPermissions.FollowUps.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly ILeadAppService _leadAppService;

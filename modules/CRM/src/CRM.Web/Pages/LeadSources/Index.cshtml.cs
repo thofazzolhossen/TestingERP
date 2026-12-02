@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Threading.Tasks;
 using CRM.LeadSources;
+using CRM.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.LeadSources;
 
+[Authorize(CRMPermissions.LeadSources.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly ILeadSourceAppService _leadSourceAppService;
