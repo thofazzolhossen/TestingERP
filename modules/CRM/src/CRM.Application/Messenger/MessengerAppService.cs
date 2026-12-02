@@ -3,16 +3,20 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using CRM.Features;
+using CRM.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Features;
 
 namespace CRM.Messenger;
 
-[Authorize]
+[RequiresFeature(CRMFeatures.Enable, CRMFeatures.Pages.MessengerSettings)]
+[Authorize(CRMPermissions.MessengerSettings.Default)]
 public class MessengerAppService : ApplicationService, IMessengerAppService
 {
     private readonly IRepository<MessengerConversation, Guid> _conversations;
@@ -62,6 +66,7 @@ public class MessengerAppService : ApplicationService, IMessengerAppService
         return list.Select(ToDto).ToList();
     }
 
+    [Authorize(CRMPermissions.MessengerSettings.Edit)]
     public async Task<MessengerMessageDto> SendAsync(Guid conversationId, SendMessengerMessageInput input)
     {
         var conv = await _conversations.GetAsync(conversationId);
@@ -81,6 +86,7 @@ public class MessengerAppService : ApplicationService, IMessengerAppService
         return ToDto(msg);
     }
 
+    [Authorize(CRMPermissions.MessengerSettings.Edit)]
     public async Task<MessengerMessageDto> SendFileAsync(
         Guid conversationId, string fileName, string contentType, byte[] content)
     {

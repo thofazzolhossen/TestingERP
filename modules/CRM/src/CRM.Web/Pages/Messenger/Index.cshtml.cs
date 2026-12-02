@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using CRM.Messenger;
+using CRM.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@ using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Messenger;
 
-[Authorize]
+[Authorize(CRMPermissions.MessengerSettings.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly IMessengerAppService _service;

@@ -1,25 +1,32 @@
 ﻿$(document).ready(function () {
 
+    const canCreate = abp.auth.isGranted('CRM.LeadSources.Create');
+    const canEdit = abp.auth.isGranted('CRM.LeadSources.Edit');
+    const canDelete = abp.auth.isGranted('CRM.LeadSources.Delete');
+
+    const buttons = [];
+    if (canCreate) {
+        buttons.push({
+            id: "BtnCreateNew",
+            html: `<i class="fa fa-plus"></i> New Lead Source`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
+            onClick: function () {
+                $('#CreateForm')[0].reset();
+                $('#EntityId').val('');
+                $('#EntityIsActive').prop('checked', true);
+                $('#ModalTitle').text('New Lead Source');
+                $('#LeadSourchModal').modal('show');
+            }
+        });
+    }
+
     window.leadSourceGrid = createCommonGrid({
         gridId: "LeadSourcesGrid",
         title: "Lead Sources",
         exportFileName: "lead-sources.csv",
         height: "550px",
 
-        buttons: [
-            {
-                id: "BtnCreateNew",
-                html: `<i class="fa fa-plus"></i> New Lead Source`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
-                onClick: function () {
-                    $('#CreateForm')[0].reset();
-                    $('#EntityId').val('');
-                    $('#EntityIsActive').prop('checked', true);
-                    $('#ModalTitle').text('New Lead Source');
-                    $('#LeadSourchModal').modal('show');
-                }
-            }
-        ],
+        buttons: buttons,
 
         columnDefs: [
             {
@@ -51,22 +58,20 @@
                 width: 140,
                 filter: false,
                 sortable: false,
+                hide: !canEdit && !canDelete,
                 cellRenderer: function (params) {
                     if (!params.data) return '';
 
-                    // Very important: encode the whole object
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
-
-                    return `
-            <div class="d-flex align-items-center h-100 gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit">
-                                <i class="bi bi-pencil-square"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" data-name="${params.data.name}" title="Delete">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-        `;
+                    let html = '<div class="d-flex align-items-center h-100 gap-2">';
+                    if (canEdit) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit"><i class="bi bi-pencil-square"></i></button>`;
+                    }
+                    if (canDelete) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" data-name="${params.data.name}" title="Delete"><i class="bi bi-trash"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

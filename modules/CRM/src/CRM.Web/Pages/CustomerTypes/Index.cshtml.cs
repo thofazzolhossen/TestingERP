@@ -1,12 +1,15 @@
 using System;
 using System.Threading.Tasks;
 using CRM.CustomerTypes;
+using CRM.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.CustomerTypes;
 
+[Authorize(CRMPermissions.CustomerTypes.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly ICustomerTypeAppService _customerTypeAppService;

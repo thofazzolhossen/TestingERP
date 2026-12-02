@@ -1,12 +1,15 @@
 using System;
 using System.Threading.Tasks;
+using CRM.Permissions;
 using CRM.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Services;
 
+[Authorize(CRMPermissions.Services.Default)]
 public class IndexModel : AbpPageModel
 {
     private readonly IServiceAppService _serviceAppService;

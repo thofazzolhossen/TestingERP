@@ -4,9 +4,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using CRM.CustomerTypes;
+using CRM.Features;
 using CRM.Leads;
 using CRM.LeadSources;
 using CRM.LeadStages;
+using CRM.Permissions;
 using CRM.Services;
 using CRM.Sheets;                       // reuses NameId record
 using Microsoft.AspNetCore.Authorization;
@@ -14,11 +16,13 @@ using Microsoft.EntityFrameworkCore;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Features;
 using Volo.Abp.Identity;
 
 namespace CRM.Dashboard;
 
-[Authorize]
+[RequiresFeature(CRMFeatures.Enable, CRMFeatures.Pages.Dashboard)]
+[Authorize(CRMPermissions.Dashboard.Default)]
 public class CrmDashboardAppService : ApplicationService, ICrmDashboardAppService
 {
     private readonly IRepository<Lead, Guid> _leads;

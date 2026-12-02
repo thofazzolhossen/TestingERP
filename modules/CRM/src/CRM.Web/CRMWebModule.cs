@@ -1,5 +1,4 @@
 ﻿using CRM.Web.Menus;
-using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Identity.Web;
 using Volo.Abp.Modularity;
 using Volo.Abp.UI.Navigation;
@@ -16,6 +15,10 @@ public class CRMWebModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        context.Services.AddSingleton<IMenuContributor, CRMMenuContributor>();
+        // Must use AbpNavigationOptions — DI registration of IMenuContributor is ignored by MenuManager.
+        Configure<AbpNavigationOptions>(options =>
+        {
+            options.MenuContributors.Add(new CRMMenuContributor());
+        });
     }
 }

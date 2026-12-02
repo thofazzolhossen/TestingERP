@@ -1,5 +1,24 @@
 ﻿$(document).ready(function () {
 
+    const canCreate = abp.auth.isGranted('CRM.SalesPipelines.Create');
+    const canEdit = abp.auth.isGranted('CRM.SalesPipelines.Edit');
+    const canDelete = abp.auth.isGranted('CRM.SalesPipelines.Delete');
+    const buttons = [];
+    if (canCreate) {
+        buttons.push({
+            id: "BtnCreateNew",
+            html: `<i class="fa fa-plus"></i> New Sales Pipeline`,
+            className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
+            onClick: function () {
+                $('#SalesPipelineForm')[0].reset();
+                $('#PipelineId').val('');
+                $('#PipelineIsActive').prop('checked', true);
+                $('#ModalTitle').text('New Sales Pipeline');
+                $('#SalesPipelineModal').modal('show');
+            }
+        });
+    }
+
     // =========================================================
     // GRID INITIALIZATION
     // =========================================================
@@ -9,20 +28,7 @@
         exportFileName: "sales-pipelines.csv",
         height: "550px",
 
-        buttons: [
-            {
-                id: "BtnCreateNew",
-                html: `<i class="fa fa-plus"></i> New Sales Pipeline`,
-                className: "form-control form-control-sm w-auto d-inline-flex align-items-center gap-1 bg-white border border-primary text-primary shadow-none",
-                onClick: function () {
-                    $('#SalesPipelineForm')[0].reset();
-                    $('#PipelineId').val('');
-                    $('#PipelineIsActive').prop('checked', true);
-                    $('#ModalTitle').text('New Sales Pipeline');
-                    $('#SalesPipelineModal').modal('show');
-                }
-            }
-        ],
+        buttons: buttons,
 
         columnDefs: [
             {
@@ -54,23 +60,20 @@
                 width: 120,
                 filter: false,
                 sortable: false,
+                hide: !canEdit && !canDelete,
                 cellRenderer: function (params) {
                     if (!params.data) return '';
 
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
-
-                    return `
-                        <div class="d-flex align-items-center h-100 gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" 
-                                    data-row="${encodedRow}" title="Edit">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" 
-                                    data-id="${params.data.id}" data-name="${params.data.name}" title="Delete">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    `;
+                    let html = '<div class="d-flex align-items-center h-100 gap-2">';
+                    if (canEdit) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 edit-button" data-row="${encodedRow}" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>`;
+                    }
+                    if (canDelete) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger border-0 delete-button" data-id="${params.data.id}" data-name="${params.data.name}" title="Delete"><i class="fa-solid fa-trash"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

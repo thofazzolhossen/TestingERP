@@ -1,6 +1,7 @@
 ﻿$(document).ready(function () {
     let allRangeRows = [];
     let currentKpiStatus = 'ALL';
+    const canEditFollowUp = abp.auth.isGranted('CRM.FollowUps.Edit');
 
     $('.select2-followup').select2({
         theme: 'bootstrap-5',
@@ -216,21 +217,13 @@
                 cellRenderer: function (params) {
                     if (!params.data) return '';
                     const encodedRow = encodeURIComponent(JSON.stringify(params.data));
-                    return `
-                        <div class="d-flex align-items-center h-100 gap-1">
-                            <a href="/Leads/Details?id=${params.data.id}"
-                               class="btn btn-sm btn-outline-info border-0"
-                               title="View Lead Details">
-                                <i class="fa fa-eye"></i>
-                            </a>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-primary border-0 btn-reschedule"
-                                    data-row="${encodedRow}"
-                                    title="Update / Reschedule Follow-Up">
-                                <i class="fa fa-calendar-plus"></i>
-                            </button>
-                        </div>
-                    `;
+                    let html = `<div class="d-flex align-items-center h-100 gap-1">
+                            <a href="/Leads/Details?id=${params.data.id}" class="btn btn-sm btn-outline-info border-0" title="View Lead Details"><i class="fa fa-eye"></i></a>`;
+                    if (canEditFollowUp) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-primary border-0 btn-reschedule" data-row="${encodedRow}" title="Update / Reschedule Follow-Up"><i class="fa fa-calendar-plus"></i></button>`;
+                    }
+                    html += '</div>';
+                    return html;
                 }
             }
         ],

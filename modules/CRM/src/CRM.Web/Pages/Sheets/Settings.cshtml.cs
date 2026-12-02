@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using CRM.Permissions;
 using CRM.Sheets;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,7 @@ using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Sheets;
 
-[Authorize]
+[Authorize(CRMPermissions.SheetSettings.Default)]
 public class SettingsModel : AbpPageModel
 {
     private readonly SheetConnectionService _conns;

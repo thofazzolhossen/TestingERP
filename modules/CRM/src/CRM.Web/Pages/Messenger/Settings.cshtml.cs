@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CRM.Messenger;
+using CRM.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp;
@@ -7,7 +8,7 @@ using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 
 namespace CRM.Web.Pages.Messenger;
 
-[Authorize]
+[Authorize(CRMPermissions.MessengerSettings.Default)]
 public class SettingsModel : AbpPageModel
 {
     private readonly MessengerConnectionService _connections;
