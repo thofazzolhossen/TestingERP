@@ -1,33 +1,30 @@
 ﻿using CRM.Web;
-using Sales.Web;
-using Sales.Web.Menus;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
+using Sales.Web;
+using Sales.Web.Menus;
 using System;
 using System.IO;
-using System.Security.Cryptography.X509Certificates;
+using TestingERP.AccessControl;
 using TestingERP.EntityFrameworkCore;
 using TestingERP.Localization;
 using TestingERP.MultiTenancy;
-using TestingERP.Permissions;
+using TestingERP.Web.Filters;
 using TestingERP.Web.HealthChecks;
 using TestingERP.Web.Menus;
 using Volo.Abp;
 using Volo.Abp.Account.Web;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.Localization;
-using Volo.Abp.AspNetCore.Mvc.UI;
-using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite.Bundling;
@@ -37,21 +34,15 @@ using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Toolbars;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
 using Volo.Abp.FeatureManagement;
-using Volo.Abp.Identity;
 using Volo.Abp.Identity.Web;
-using Volo.Abp.Mapperly;
 using Volo.Abp.Modularity;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.PermissionManagement;
-using Volo.Abp.PermissionManagement.Web;
 using Volo.Abp.Security.Claims;
-using Volo.Abp.SettingManagement.Web;
 using Volo.Abp.Studio;
 using Volo.Abp.Studio.Client.AspNetCore;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.TenantManagement.Web;
-using Volo.Abp.Ui.LayoutHooks;
-using Volo.Abp.UI;
 using Volo.Abp.UI.Navigation;
 using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
@@ -61,6 +52,7 @@ namespace TestingERP.Web;
 [DependsOn(
     typeof(TestingERPHttpApiModule),
     typeof(TestingERPApplicationModule),
+    typeof(TestingERPAccessControlModule),
     typeof(TestingERPEntityFrameworkCoreModule),
     typeof(AbpAutofacModule),
     typeof(AbpStudioClientAspNetCoreModule),
@@ -136,7 +128,7 @@ public class TestingERPWebModule : AbpModule
             {
                 options.DisableTransportSecurityRequirement = true;
             });
-            
+
             Configure<ForwardedHeadersOptions>(options =>
             {
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
@@ -164,6 +156,12 @@ public class TestingERPWebModule : AbpModule
         Configure<PermissionManagementOptions>(options =>
         {
             options.IsDynamicPermissionStoreEnabled = true;
+        });
+
+        context.Services.AddTransient<ErpPageAccessFilter>();
+        Configure<MvcOptions>(options =>
+        {
+            options.Filters.Add<ErpPageAccessFilter>();
         });
 
         Configure<AbpBundlingOptions>(options =>
@@ -266,6 +264,7 @@ public class TestingERPWebModule : AbpModule
         Configure<AbpNavigationOptions>(options =>
         {
             options.MenuContributors.Add(new TestingERPMenuContributor());
+            options.MenuContributors.Add(new CRM.Web.Menus.CRMMenuContributor());
             options.MenuContributors.Add(new SalesMenuContributor());
             options.MenuContributors.Add(new global::Account.Web.Menus.AccountMenuContributor());
         });

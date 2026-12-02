@@ -1,0 +1,128 @@
+@page
+@model TestingERP.Web.Pages.AccessControl.TenantPermissionsModel
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@{
+    ViewData["Title"] = "Page Permissions";
+    PageLayout.Content.Title = "Page Permissions";
+    PageLayout.Content.BreadCrumb.Add("Access Control");
+    PageLayout.Content.BreadCrumb.Add("Page Permissions");
+
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold" for="Provider">Grant permissions to</label>
+                <select class="form-select" id="Provider" name="provider" onchange="this.form.submit()">
+                    @if (Model.ProviderOptions.Count == 0)
+                    {
+                        <option value="">-- No roles or users available --</option>
+                    }
+                    else
+                    {
+                        @foreach (var option in Model.ProviderOptions)
+                        {
+                            <option value="@option.Value" selected="@(Model.Provider == option.Value)">@option.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">Open</button>
+            </div>
+        </form>
+        <p class="text-muted small mb-0 mt-3">
+            Only modules and pages enabled for this tenant by the host are listed. Unticked actions are
+            removed from the selected role or user. Disabled host pages override these grants.
+        </p>
+    </div>
+</div>
+
+@if (Model.ProviderOptions.Count == 0)
+{
+    <div class="alert alert-warning">
+        You need the role or user permission management permission to assign page permissions.
+    </div>
+}
+else if (Model.Modules.Count == 0)
+{
+    <div class="alert alert-info">
+        The host has not enabled any page for this tenant yet.
+    </div>
+}
+else
+{
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Provider" value="@Model.Provider" />
+
+        <div class="d-flex justify-content-end mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save me-1"></i> Save permissions
+            </button>
+        </div>
+
+        @foreach (var module in Model.Modules)
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <span class="fw-semibold">@module.DisplayName</span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Page</th>
+                                <th class="text-center" style="width: 90px;">View</th>
+                                <th class="text-center" style="width: 90px;">Create</th>
+                                <th class="text-center" style="width: 90px;">Edit</th>
+                                <th class="text-center" style="width: 90px;">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var permissionPage in module.Pages)
+                            {
+                                <tr>
+                                    <td>@permissionPage.DisplayName</td>
+                                    @foreach (var action in permissionPage.Actions)
+                                    {
+                                        <td class="text-center">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="@action.PermissionName"
+                                                   name="granted"
+                                                   value="@action.PermissionName"
+                                                   checked="@action.IsGranted" />
+                                            <label class="visually-hidden" for="@action.PermissionName">
+                                                @permissionPage.DisplayName - @action.DisplayName
+                                            </label>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="d-flex justify-content-end mb-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save me-1"></i> Save permissions
+            </button>
+        </div>
+    </form>
+}

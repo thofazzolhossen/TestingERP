@@ -1,0 +1,132 @@
+@page
+@model TestingERP.Web.Pages.AccessControl.HostFeaturesModel
+@using Volo.Abp.AspNetCore.Mvc.UI.Layout
+@inject IPageLayout PageLayout
+@{
+    ViewData["Title"] = "Host Module Access";
+    PageLayout.Content.Title = "Host Module Access";
+    PageLayout.Content.BreadCrumb.Add("Access Control");
+    PageLayout.Content.BreadCrumb.Add("Host Module Access");
+
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="TenantId">Tenant</label>
+                <select class="form-select" id="TenantId" name="tenantId" onchange="this.form.submit()">
+                    <option value="">-- Select a tenant --</option>
+                    @foreach (var tenant in Model.Tenants)
+                    {
+                        <option value="@tenant.Id" selected="@(Model.TenantId == tenant.Id)">@tenant.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary">Open</button>
+            </div>
+        </form>
+        <p class="text-muted small mb-0 mt-3">
+            A module switch turns the whole module on or off for the tenant. Individual page switches
+            let you expose only some pages of an enabled module. When a page is disabled here, no
+            tenant role or user can use it, even if the tenant granted the permission.
+        </p>
+    </div>
+</div>
+
+@if (Model.TenantId == null)
+{
+    <div class="alert alert-info">Select a tenant to manage the modules and pages it can use.</div>
+}
+else if (Model.Modules.Count == 0)
+{
+    <div class="alert alert-warning">No ERP modules were found.</div>
+}
+else
+{
+    <form method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="TenantId" value="@Model.TenantId" />
+
+        <div class="d-flex justify-content-end mb-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save me-1"></i> Save access
+            </button>
+        </div>
+
+        @foreach (var module in Model.Modules)
+        {
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox"
+                               id="module-@module.Name"
+                               name="enabledFeatures"
+                               value="@module.Name"
+                               checked="@module.IsEnabled" />
+                        <label class="form-check-label fw-semibold" for="module-@module.Name">
+                            @module.DisplayName module
+                        </label>
+                    </div>
+                    <span class="badge @(module.IsEnabled ? "bg-success" : "bg-secondary")">
+                        @(module.IsEnabled ? "Enabled" : "Disabled")
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    @if (module.Pages.Count == 0)
+                    {
+                        <div class="p-3 text-muted">No pages are defined for this module.</div>
+                    }
+                    else
+                    {
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Page</th>
+                                    <th class="text-end" style="width: 140px;">Enabled</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var featurePage in module.Pages)
+                                {
+                                    <tr>
+                                        <td>@featurePage.DisplayName <span class="text-muted small">(@featurePage.Name)</span></td>
+                                        <td class="text-end">
+                                            <div class="form-check form-switch d-inline-block">
+                                                <input class="form-check-input" type="checkbox"
+                                                       id="page-@featurePage.Name"
+                                                       name="enabledFeatures"
+                                                       value="@featurePage.Name"
+                                                       checked="@featurePage.IsEnabled" />
+                                                <label class="form-check-label visually-hidden" for="page-@featurePage.Name">@featurePage.DisplayName</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="d-flex justify-content-end mb-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-save me-1"></i> Save access
+            </button>
+        </div>
+    </form>
+}
